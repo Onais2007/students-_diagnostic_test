@@ -1,0 +1,70 @@
+/* ميزة «شاهدها تتحرك»: تعرض الحركة التي تشرح الجواب بعد الإجابة */
+const MO=(()=>{
+  const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches, wait=(ms,S)=>new Promise((r,j)=>{ let t=0,l=performance.now(); const f=n=>{ if(S.dead) return j('x'); if(!S.pause) t+=n-l; l=n; t>=ms/S.v?r():requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  /* تحريك من 0 إلى 1 يتوقف مع زر الإيقاف */
+  const tween=(ms,S,f)=>new Promise((r,j)=>{ let t=0,l=performance.now(); const g=n=>{ if(S.dead) return j('x'); if(!S.pause) t+=n-l; l=n; const p=Math.min(1,t*S.v/ms); f(ease(p),p); p<1?requestAnimationFrame(g):r(); }; f(0,0); requestAnimationFrame(g); });
+  const el=(c,h='')=>{ const d=document.createElement('div'); d.className=c; d.innerHTML=h; return d; };
+  const src=(q,s)=>s==='f'?q.f:q.o[s];
+  const crop=(svg,b)=>svg.replace(/viewBox="[^"]+"/,`viewBox="${b.join(' ')}"`).replace(/ style="max-width[^"]*"/,'').replace(/<text [^>]*>؟<\/text>/g,'');
+  const vbx=s=>/viewBox="([^"]+)"/.exec(s)[1].split(' ').map(Number);
+  const T={};
+  /* تسلسل: خانة بعد خانة، بدوران أو تبديل أو جمع */
+  T.seq=async(st,m,q,S,say)=>{ const cell=i=>crop(src(q,m.fr[i][0]),m.fr[i].slice(1)), big=el('mo-c'), str=el('mo-s'); st.append(big,str); let n=0,done=new Set();
+    m.g.forEach(g=>{ const r=el('mo-r'); g.forEach(i=>{ const t=el('mo-t'+(i===m.an?' an':''),i===m.an?'<b>؟</b>':cell(i)); t.dataset.i=i; r.append(t); }); str.append(r); });
+    const mark=i=>{ str.querySelectorAll('.mo-t').forEach(t=>t.classList.toggle('on',+t.dataset.i===i)); if(i===m.an) str.querySelector('.an').innerHTML=cell(i); };
+    const put=i=>{ const l=el('mo-l',cell(i)); big.append(l); return l; };
+    for(const [gi,g] of m.g.entries()){ big.replaceChildren(); let cur=put(g[0]); mark(g[0]); say(m.g.length>1?(m.g.length===2&&g.length===2?(gi?'الزوج الثاني':'الزوج الأول'):'الصف '+['الأول','الثاني','الثالث','الرابع'][gi]):''); await wait(800,S);
+      if(m.m==='or'||m.m==='xor'){ const b=put(g[1]); b.style.mixBlendMode=m.m==='or'?'multiply':'difference'; if(m.m==='xor'){ cur.classList.add('inv'); b.classList.add('inv'); big.classList.add('neg'); }
+        mark(g[1]); await tween(1100,S,p=>{ b.style.transform=`translateX(${-110*(1-p)}%)`; }); await wait(500,S); mark(g[2]); const c=put(g[2]); if(m.m==='xor'){ c.classList.add('inv'); c.style.background='#000'; } await tween(500,S,p=>{ c.style.opacity=p; }); if(m.g.at(-1)===g) big.classList.add('ok'); await wait(1300,S); big.classList.remove('neg'); n+=2; continue; }
+      for(let j=1;j<g.length;j++){ const nx=put(g[j]), d=m.r?m.r[n]:0; nx.style.opacity=0; n++; mark(g[j]);
+        if(d){ const a=arc(d); big.append(a); await tween(300+Math.abs(d)*7,S,p=>{ cur.style.transform=`rotate(${d*p}deg)`; }); a.remove(); await tween(160,S,p=>{ nx.style.opacity=p; cur.style.opacity=1-p; }); }
+        else await tween(380,S,p=>{ nx.style.opacity=p; cur.style.opacity=1-p; });
+        cur.remove(); cur=nx; if(g[j]===m.an) big.classList.add('ok'); await wait(g[j]===m.an?1200:700,S); if(g[j]===m.an&&j<g.length-1) big.classList.remove('ok'); } } };
+  const arc=d=>{ const R=47,a=Math.min(Math.abs(d),330)*Math.PI/180,s=d>0?1:-1,x=50+R*Math.sin(s*a),y=50-R*Math.cos(a),t=s*a+(s>0?0:Math.PI); return el('mo-a',`<svg viewBox="0 0 100 100"><path d="M50 3A${R} ${R} 0 ${Math.abs(d)>180?1:0} ${s>0?1:0} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#e8963a" stroke-width="2.4"/><path d="M-4 -3.4L2.4 0L-4 3.4" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(t*180/Math.PI).toFixed(0)})" fill="none" stroke="#e8963a" stroke-width="2.4"/></svg>`); };
+  /* الدوران الذهني: نسخة شفافة تُدار فوق الأشكال */
+  T.odd=async(st,m,q,S,say)=>{ const one=m.it.length===1, g=el('mo-g'+(one?' one':'')); st.append(g); const box={}, rs=src(q,m.ref), gh=()=>el('mo-l gh',crop(rs,vbx(rs)));
+    const L=one?[m.it[0].o]:[0,1,2,3]; if(one) g.append(Object.assign(el('mo-b ref',`<i>الشكل</i>`),{}) ), g.lastChild.append(el('mo-l',crop(rs,vbx(rs))));
+    L.forEach(i=>{ const b=el('mo-b',`<i>${one?'الجواب ':''}${LET[i]}</i>`); b.append(el('mo-l',crop(q.o[i],vbx(q.o[i])))); g.append(b); box[i]=b; }); if(!one){ box[m.ref].classList.add('ref'); }
+    await wait(700,S);
+    for(const t of m.it){ const b=box[t.o], l=gh(), k=b.clientWidth/80, [cx,cy]=m.rc,[tx,ty]=t.c; l.style.transformOrigin=`${cx*k}px ${cy*k}px`; b.append(l); const mv=(d,sx)=>{ l.style.transform=`translate(${(tx-cx)*k}px,${(ty-cy)*k}px) rotate(${d}deg) scaleX(${sx})`; }; b.scrollIntoView({block:'nearest'});
+      if(t.k&&!t.m){ say(t.d?`${one?'':'الشكل '+LET[t.o]+': '}ندوّر ${Math.abs(t.d)===180?'نصف دورة':Math.abs(t.d)+'° '+(t.d>0?'مع':'عكس')+' عقارب الساعة'}`:''); await tween(700+Math.abs(t.d)*8,S,p=>mv(t.d*p,1)); b.classList.add('y'); await wait(900,S); l.style.opacity=0; }
+      else if(t.k){ say('نقلب الشكل'); await tween(1500,S,p=>mv(0,1-2*p)); b.classList.add('y'); await wait(900,S); }
+      else { say(`الشكل ${LET[t.o]}: ندوّر دورة كاملة، ولا ينطبق`); await tween(3200,S,p=>mv(360*p,1)); b.classList.add('n'); await wait(500,S); if(t.m){ say('ينطبق إذا قلبناه كالمرآة فقط'); await tween(900,S,p=>mv(0,1-2*p)); await tween(400+Math.abs(t.d)*6,S,p=>mv(t.d*p,-1)); } await wait(900,S); } } };
+  /* التناظر: طي نصف الشكل على نصفه */
+  T.sym=async(st,m,q,S,say)=>{ const g=el('mo-g'); st.append(g); const B=[0,1,2,3].map(i=>{ const b=el('mo-b',`<i>${LET[i]}</i>`); b.append(el('mo-l',crop(q.o[i],vbx(q.o[i])))); g.append(b); return b; }); await wait(600,S);
+    for(const [i,b] of B.entries()){ const l=el('mo-l gh',crop(q.o[i],vbx(q.o[i]))); l.style.clipPath=m.h?'inset(0 0 50% 0)':'inset(0 50% 0 0)'; b.append(l); b.style.perspective='500px'; say(`الشكل ${LET[i]}`); await tween(1300,S,p=>{ l.style.transform=m.h?`rotateX(${-180*p}deg)`:`rotateY(${180*p}deg)`; }); b.classList.add(m.ok[i]?'y':'n'); say(`الشكل ${LET[i]}: ${m.ok[i]?'ينطبق نصفاه':'لا ينطبق نصفاه'}`); await wait(1000,S); } };
+  /* طي شبكة المكعب */
+  T.net=async(st,m,q,S,say)=>{ const Z=54; let k=S.net??m.i??0; if(m.n.length>1){ const tb=el('mo-n',m.n.map((n,i)=>`<button class="pl" aria-pressed="${i===k}" data-n="${i}">الشبكة ${LET[n.s]}</button>`).join('')); st.append(tb); tb.onclick=e=>{ const b=e.target.closest('[data-n]'); if(b){ S.net=+b.dataset.n; S.restart(); } }; }
+    const N=m.n[k], s=src(q,N.s), sc=el('mo-3'), W=el('mo-w'); st.append(sc); sc.append(W); const at=(x,y)=>N.q.find(t=>t[0]===x&&t[1]===y), deg=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>at(x+a,y+b)).length;
+    const root=[...N.q].sort((a,b)=>deg(b[0],b[1])-deg(a[0],a[1]))[0], seen=new Set([root+'']), H=[];
+    const face=t=>{ const f=el('mo-f',crop(s,[t[2],t[3],t[4],t[4]])); f.style.cssText=`width:${Z}px;height:${Z}px`; return f; };
+    const build=(t,p,d)=>{ const n=el('mo-h'); n.style.cssText=`left:${d[0]*Z}px;top:${d[1]*Z}px;width:${Z}px;height:${Z}px;transform-origin:${d[0]===1?'0':d[0]===-1?'100%':'50%'} ${d[1]===1?'0':d[1]===-1?'100%':'50%'}`; n.append(face(t)); p.append(n); if(d[0]||d[1]) H.push([n,d]); for(const e of [[0,-1],[0,1],[1,0],[-1,0]]){ const c=at(t[0]+e[0],t[1]+e[1]); if(c&&!seen.has(c+'')){ seen.add(c+''); build(c,n,e); } } return n; };
+    build(root,W,[0,0]); const xs=N.q.map(t=>t[0]),ys=N.q.map(t=>t[1]), mx=(Math.min(...xs)+Math.max(...xs))/2-root[0], my=(Math.min(...ys)+Math.max(...ys))/2-root[1]; let rx=0,ry=0,f=0;
+    const draw=()=>{ W.style.transform=`translate(-50%,-50%) translate3d(${-mx*Z*(1-f)}px,${-my*Z*(1-f)}px,0) scale(${1+f*.35}) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${Z/2*f}px)`; H.forEach(([n,d])=>{ n.style.transform=d[0]?`rotateY(${90*d[0]*f}deg)`:`rotateX(${-90*d[1]*f}deg)`; }); }; W.style.cssText+=`width:${Z}px;height:${Z}px`; draw();
+    let dr=0; sc.onpointerdown=e=>{ dr=[e.clientX,e.clientY,rx,ry]; sc.setPointerCapture(e.pointerId); }; sc.onpointermove=e=>{ if(dr&&f>.99){ ry=dr[3]+(e.clientX-dr[0])*.7; rx=dr[2]-(e.clientY-dr[1])*.7; draw(); } }; sc.onpointerup=sc.onpointercancel=()=>{ dr=0; };
+    say('الشبكة مفتوحة'); await wait(700,S); await tween(900,S,p=>{ rx=-24*p; ry=-28*p; draw(); }); say('نطوي كل وجه 90°'); await tween(2600,S,p=>{ f=p; draw(); });
+    if(m.n.length>1){ const P=new Map(); /* فحص انطباق وجهين */ H.length; const v=dirs(N.q,root), u=new Set(v.map(String)).size; sc.classList.add(u===6?'y':'n'); say(u===6?'اكتمل المكعب: ستة وجوه في ستة مواضع':'لم يكتمل: وجهان في موضع واحد'); } else say('');
+    const y0=ry; await tween(7000,S,(e,p)=>{ if(!dr){ ry=y0-360*e; draw(); } }); };
+  const dirs=(Q,root)=>{ const neg=v=>v.map(t=>-t||0), F=new Map([[root+'',[[1,0,0],[0,1,0],[0,0,1]]]]), q=[root], at=(x,y)=>Q.find(t=>t[0]===x&&t[1]===y); while(q.length){ const p=q.shift(),[r,d,n]=F.get(p+''); [[1,0,neg(n),d,r],[-1,0,n,d,neg(r)],[0,1,r,neg(n),d],[0,-1,r,n,neg(d)]].forEach(([a,b,...f])=>{ const t=at(p[0]+a,p[1]+b); if(t&&!F.has(t+'')){ F.set(t+'',f); q.push(t); } }); } return [...F.values()].map(f=>f[2]); };
+  /* فتح الورقة المطوية: يبقى النصف الأيمن أو الأسفل ثابتًا */
+  T.paper=async(st,m,q,S,say)=>{ const Z=170, sc=el('mo-p'), s=m.f||src(q,m.s), [bx,by,bw,bh]=m.b, hx=m.x?2:1, hy=m.y?2:1, w=Z/hx, h=Z/hy; st.append(sc); const pan=(i,j)=>{ const p=el('mo-q',crop(s,[bx+bw/hx*i,by+bh/hy*j,bw/hx,bh/hy])); p.style.cssText=`width:${w}px;height:${h}px;left:${w*i}px;top:0`; return p; };
+    const rows=[],Ls=[]; for(let j=0;j<hy;j++){ const r=el('mo-h'); r.style.cssText=`left:0;top:${h*j}px;width:${Z}px;height:${h}px;transform-origin:50% 100%`; for(let i=0;i<hx;i++){ const p=pan(i,j); if(hx===2&&i===0){ p.style.transformOrigin='100% 50%'; Ls.push(p); } r.append(p); } sc.append(r); rows.push(r); }
+    const top=hy===2?rows[0]:null, X=p=>Ls.forEach(l=>{ l.style.transform=`rotateY(${180*(1-p)}deg) translateZ(${.6*(1-p)}px)`; }), Y=p=>{ if(top) top.style.transform=`rotateX(${-180*(1-p)}deg) translateZ(${1.2*(1-p)}px)`; }; X(0); Y(0); say('الورقة مطوية'); await wait(1100,S);
+    if(top){ say(m.x?'الفتحة الأولى':'نفتح الورقة'); await tween(1700,S,Y); await wait(500,S); } if(m.x){ say(top?'الفتحة الثانية':'نفتح الورقة'); await tween(1700,S,X); } say('الورقة مفتوحة'); await wait(1200,S); };
+  /* نقل القطعة إلى الفراغ */
+  T.comp=async(st,m,q,S,say)=>{ const v=vbx(q.f), W=Math.min(300,st.clientWidth-20), k=W/v[2], b=el('mo-k',crop(q.f,v)); b.style.cssText=`width:${W}px;height:${W*v[3]/v[2]}px`; st.append(b); const l=el('mo-l pc',crop(q.o[m.o],[0,0,80,80])), s=m.sc*k, a=80*s; l.style.cssText=`width:${a}px;height:${a}px;inset:auto;left:0;top:0;transform-origin:${m.oc[0]*s}px ${m.oc[1]*s}px`; b.append(l); const tx=m.fc[0]*k-m.oc[0]*s, ty=m.fc[1]*k-m.oc[1]*s, y0=ty+W*v[3]/v[2]*.85; b.style.marginBottom=W*v[3]/v[2]*.75+'px';
+    const mv=(p,d)=>{ l.style.transform=`translate(${tx}px,${y0+(ty-y0)*p}px) rotate(${d}deg)`; }; mv(0,0); say(`القطعة ${LET[m.o]}`); await wait(800,S); if(m.d){ say(`ندوّرها ${Math.abs(m.d)===180?'نصف دورة':'ربع دورة'}`); await tween(900,S,p=>mv(0,m.d*p)); await wait(300,S); } say('ننقلها إلى الفراغ'); await tween(1300,S,p=>mv(p,m.d)); l.classList.add('ok'); say('اكتمل المستطيل'); await wait(1500,S); };
+  /* التروس والبكرات */
+  T.gear=async(st,m,q,S,say)=>{ const b=el('mo-e',m.f||q.f); st.append(b); const sp=[...b.querySelectorAll('.sp')].map(e=>[e,+e.dataset.x,+e.dataset.y,+e.dataset.w]), mv=[...b.querySelectorAll('.mv')].map(e=>[e,+e.dataset.dx]), wm=Math.max(...sp.map(s=>Math.abs(s[3]))), wn=Math.min(...sp.map(s=>Math.abs(s[3]))), sw=[...b.querySelectorAll('.sw')].map(e=>[e,+e.dataset.x,+e.dataset.y,+e.dataset.w]);
+    const w0=sw.length?.35:mv.length?1:1.5/Math.max(1,Math.min(wm,2.2)); /* راديان في الثانية للترس الأول */ const go=a=>{ sp.forEach(([e,x,y,w])=>e.setAttribute('transform',`rotate(${(a*w*180/Math.PI)%360} ${x} ${y})`)); mv.forEach(([e,d])=>e.setAttribute('transform',`translate(${d*a} 0)`)); sw.forEach(([e,x,y,w])=>e.setAttribute('transform',`rotate(${a*w*180/Math.PI} ${x} ${y})`)); };
+    say(m.s||''); const D=sw.length?2.1:mv.length?1.5/w0:(m.turn?m.turn*2*Math.PI/w0:12); await new Promise((r,j)=>{ let t=0,l=performance.now(); const f=n=>{ if(S.dead) return j('x'); if(!S.pause) t+=(n-l)/1000*S.v; l=n; go(Math.min(t,D)*w0); t<D?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); }); };
+  /* مشهد مرسوم بحركة جاهزة */
+  T.svg=async(st,m,q,S,say)=>{ const b=el('mo-e',m.f); st.append(b); const s=b.firstChild; s.pauseAnimations(); s.setCurrentTime(0); say(m.s||''); const D=(m.d||6)*1000; let t=0,l=performance.now(); await new Promise((r,j)=>{ const f=n=>{ if(S.dead) return j('x'); if(!S.pause) t+=(n-l)*S.v; l=n; s.setCurrentTime(Math.min(t,D)/1000); t<D?requestAnimationFrame(f):r(); }; requestAnimationFrame(f); }); };
+  function open(h,m,q){ let S; const P=el('mvp','<div class="mo-h1"><b>شاهدها تتحرك</b><span class="mo-y" role="status"></span></div><div class="mo-st"></div><p class="mo-x"></p><div class="row"><button class="btn sec sm" data-m="p">إيقاف</button><button class="btn sec sm" data-m="r">إعادة</button><button class="btn sec sm" data-m="s" aria-pressed="false">أبطأ</button></div>'); h.replaceChildren(P); const st=P.querySelector('.mo-st'), y=P.querySelector('.mo-y'), pb=P.querySelector('[data-m=p]'); P.querySelector('.mo-x').textContent=m.c||'';
+    const run=(keep={})=>{ if(S) S.dead=1; S={v:keep.v||1,net:keep.net,restart(){ run(this); }}; const me=S; st.replaceChildren(); st.dataset.t=m.t; pb.textContent='إيقاف'; pb.disabled=false; T[m.t](st,m,q,S,t=>{ if(!me.dead) y.textContent=t; }).then(()=>{ pb.disabled=true; P.dataset.end=1; }).catch(e=>{ if(e!=='x') throw e; }); if(!h.isConnected) S.dead=1; };
+    P.querySelector('.row').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return; if(b.dataset.m==='r') run(S); else if(b.dataset.m==='p'){ S.pause=!S.pause; pb.textContent=S.pause?'تشغيل':'إيقاف'; } else { S.v=S.v===1?.5:1; b.setAttribute('aria-pressed',S.v!==1); } };
+    new MutationObserver((_,o)=>{ if(!h.isConnected||!h.contains(P)){ if(S) S.dead=1; o.disconnect(); } }).observe(document.body,{childList:true,subtree:true});
+    run({v:RM()?.5:1}); P.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'}); }
+  return {open};
+})();
