@@ -1,0 +1,1 @@
+const CFG={v:'104d9b5d',sup:'2363bcdfb6a93858044293e15f0a8d97',salt:'nzEhasIKz/uJAYxvFUfbIA==',iter:600000,endpoint:"https://script.google.com/macros/s/AKfycbyFfG142dBHGM364LM_j04PZvho9GsBYOf-9O5yjBfPT-OZilawmqslTh22JCXQ5WgvcQ/exec"};
