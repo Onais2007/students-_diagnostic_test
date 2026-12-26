@@ -102,3 +102,12 @@ sup.ra{unicode-bidi:isolate;direction:rtl}sup.rf{display:inline-block;line-heigh
 .hs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:17px}.hs span{background:#e9eef7;border-radius:8px;padding:4px 14px}.hs .g{background:var(--okb);color:var(--ok);font-weight:600}
 @media(max-width:680px){.foc li{grid-template-columns:34px minmax(0,1fr)}.foc li .btn{grid-column:2}#shw .pt,#shw .pf{padding:10px 12px;gap:8px}#shw .pf .btn{min-width:0;flex:1;padding:10px}#shw .pb{padding:16px 12px}#shw #fs{display:none}.hm td:first-child,.hm th:first-child{min-width:112px}}
 @media(max-width:680px){#tb button{flex:1 1 90px;font-size:14px;padding:6px 8px}}
+
+/* الصعوبة والبلاغ والنسخ */
+.q .meta .sp{flex:1}.df{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--ink2);white-space:nowrap}.df i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8d9ab3}.df i.on{background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold2)}.df i:first-of-type{margin-inline-start:3px}
+.lk{background:none;border:0;color:var(--ink2);font:15px Plex;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:6px 4px}
+.fx:empty,#vx:empty{display:none}.ff{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}.ff label{font-weight:600;font-size:15px;display:grid;gap:6px}.ff .pr{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #b9c5da;border-radius:10px;padding:8px 14px;min-height:44px;font-weight:400;cursor:pointer}.ff .pr:has(:checked){background:#e4ecfa;border-color:var(--navy2)}.ff .pr input{width:18px;height:18px;padding:0;margin:0}
+textarea{font:17px/1.7 Plex;padding:10px 14px;border:1.5px solid #b9c5da;border-radius:11px;width:100%;color:var(--ink);resize:vertical}textarea:focus-visible{outline:3px solid #f0c25c;outline-offset:2px}
+.vq{border-top:3px solid var(--gold);padding-top:16px;scroll-margin-top:64px}.vq .meta b{color:var(--gold2);font:600 15px Kufi}
+.mf{margin-top:16px}.mf ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.mf li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.mf li small{flex-basis:100%;color:var(--ink2);font-size:14px}
+.rq .fl2 li{display:block}.fl2 p{margin:6px 0!important}.rl{display:grid;gap:6px;font-weight:600;font-size:14px}.mkb .t{font-weight:600;white-space:pre-line;line-height:1.9}.mkb .row .btn{justify-self:auto}

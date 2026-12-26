@@ -32,4 +32,6 @@ function qBody(q,B,o={}){ const im=!!q.of, long=!im&&!q.lo&&q.o.some(x=>x.replac
   return `${p?`<div class="pass"><h3>${esc(p.t)}</h3>${p.p.map((x,i)=>`<p><b>(${i+1})</b> ${esc(x)}</p>`).join('')}</div>`:''}<div class="t">${md(q.q)}</div>
   ${q.img?`<div class="fig"><img src="${q.img}" alt="رسم السؤال"></div>`:''}${q.f?`<div class="fig">${q.f}</div>`:''}
   <div class="opts ${im?'im':q.lo?'im lt':long?'one':''}">${q.o.map((x,i)=>{ let c=o.sel===i?'on':''; if(o.show){ c=i===q.a?'ok':o.sel===i?'no':''; } return `<button class="opt ${c}" data-o="${i}" ${o.show?'disabled':''}><span class="l">${LET[i]}</span>${q.lo?'':im?x:`<span>${md(x)}</span>`}</button>`; }).join('')}</div>`; }
-function explain(q,sel){ const ok=sel===q.a; return `<div class="ex ${ok?'g':'r'}"><h3>${ok?'إجابة صحيحة':sel<0||sel===undefined?`لم تجب. الصحيح: ${LET[q.a]}`:`الإجابة الصحيحة: ${LET[q.a]}`}</h3><div><b>لماذا؟</b> ${md(q.e)}</div><div><b>البدائل:</b> ${md(q.w)}</div></div>`; }
+function explain(q,sel){ const ok=sel===q.a; return `<div class="ex ${ok?'g':'r'}"><h3>${ok?'إجابة صحيحة':sel<0||sel===undefined?`لم تجب. الصحيح: ${LET[q.a]}`:`الإجابة الصحيحة: ${LET[q.a]}`}</h3><div><b>لماذا؟</b> ${md(q.e)}</div>${q.w?`<div><b>البدائل:</b> ${md(q.w)}</div>`:''}</div>`; }
+const dots=n=>n?`<span class="df" role="img" aria-label="الصعوبة ${n} من 4" title="الصعوبة ${n} من 4">الصعوبة ${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:'';
+const FK=['الجواب خاطئ','الرسم غير صحيح أو غير واضح','صياغة السؤال غير واضحة','الشرح غير صحيح'];
