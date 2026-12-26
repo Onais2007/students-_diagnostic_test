@@ -28,10 +28,10 @@ function gauge(L,big){ const c=L.conf,e=L.exp,cx=180,cy=168,R=132; const pt=(v,r
 const flag='<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 15V2l9 3.5L4 9" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function secBar(s,k){ const w=v=>(100*Math.max(0,Math.min(1,v||0))).toFixed(1)+'%'; return `<div class="bar" role="img" aria-label="نتيجة الاختبار ${pc(s.conf)}، والتقدير بعد التدريب ${pc(s.exp)}"><i class="e" style="width:${w(Math.max(s.exp,s.conf))};background:${COL[k]}"></i><i style="width:${w(s.conf)};background:${COL[k]}"></i><span class="m" style="right:90%"></span>${s.conf!==null&&!s.done?`<span class="f" style="right:${w(s.next)}">${flag}</span>`:''}</div>`; }
 function qBody(q,B,o={}){ const im=!!q.of, long=!im&&!q.lo&&q.o.some(x=>x.replace(/\\f\{.*?\}\{.*?\}/g,'xx').length>26);
-  const p=q.p?B.passages[q.p]:null;
+  const p=q.p?B.passages[q.p]:null; const vb=im&&/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(q.o[0]), wd=vb&&vb[1]/vb[2]>=1.9;
   return `${p?`<div class="pass"><h3>${esc(p.t)}</h3>${p.p.map((x,i)=>`<p><b>(${i+1})</b> ${esc(x)}</p>`).join('')}</div>`:''}<div class="t">${md(q.q)}</div>
   ${q.img?`<div class="fig"><img src="${q.img}" alt="رسم السؤال"></div>`:''}${q.f?`<div class="fig">${q.f}</div>`:''}
-  <div class="opts ${im?'im':q.lo?'im lt':long?'one':''}">${q.o.map((x,i)=>{ let c=o.sel===i?'on':''; if(o.show){ c=i===q.a?'ok':o.sel===i?'no':''; } return `<button class="opt ${c}" data-o="${i}" ${o.show?'disabled':''}><span class="l">${LET[i]}</span>${q.lo?'':im?x:`<span>${md(x)}</span>`}</button>`; }).join('')}</div>`; }
+  <div class="opts ${im?(wd?'im wd':'im'):q.lo?'im lt':long?'one':''}">${q.o.map((x,i)=>{ let c=o.sel===i?'on':''; if(o.show){ c=i===q.a?'ok':o.sel===i?'no':''; } return `<button class="opt ${c}" data-o="${i}" ${o.show?'disabled':''}><span class="l">${LET[i]}</span>${q.lo?'':im?x:`<span>${md(x)}</span>`}</button>`; }).join('')}</div>`; }
 function explain(q,sel){ const ok=sel===q.a; return `<div class="ex ${ok?'g':'r'}"><h3>${ok?'إجابة صحيحة':sel<0||sel===undefined?`لم تجب. الصحيح: ${LET[q.a]}`:`الإجابة الصحيحة: ${LET[q.a]}`}</h3><div><b>لماذا؟</b> ${md(q.e)}</div>${q.w?`<div><b>البدائل:</b> ${md(q.w)}</div>`:''}</div>`; }
 const dots=n=>n?`<span class="df" role="img" aria-label="الصعوبة ${n} من 4" title="الصعوبة ${n} من 4">الصعوبة ${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:'';
 const FK=['الجواب خاطئ','الرسم غير صحيح أو غير واضح','صياغة السؤال غير واضحة','الشرح غير صحيح'];
