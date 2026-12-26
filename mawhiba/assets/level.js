@@ -36,5 +36,7 @@ function compute(raw){
 /* أضعف مهارة في القسم: التقدير الأقل، والمهارات غير المقيسة تأخذ مستوى القسم */
 function weakest(L,all,D){ const c=L.sec[D].conf; const a=all.filter(k=>k[0]===D).map(k=>{const s=L.skills[k];return {k,n:s?s.n:0,est:s?s.est:(c===null?.4:c),master:!!(s&&s.master)};}).filter(x=>!x.master); a.sort((x,y)=>x.est-y.est||x.n-y.n); return a[0]||null; }
 function weakSec(L){ return SEC.slice().sort((a,b)=>(L.sec[a].exp??1)-(L.sec[b].exp??1))[0]; }
-g.LV={SEC,BASE,CAP,MINT,compute,weakest,weakSec,dedupe,day};
+/* أوزان المهارات داخل أقسامها من تجميعات الكتاب، بحد أدنى يبقي النادرة حاضرة */
+const WT={"L1": 0.223, "L7": 0.1757, "L2": 0.1554, "L3": 0.1554, "L6": 0.1419, "L4": 0.1351, "L5": 0.0135, "L8": 0.0, "M4": 0.2318, "M1": 0.2252, "M3": 0.1788, "M2": 0.1391, "M7": 0.1325, "M8": 0.0728, "M6": 0.0132, "M5": 0.0066, "S2": 0.3529, "S1": 0.1699, "S8": 0.1373, "S4": 0.085, "S6": 0.0784, "S7": 0.0784, "S5": 0.0458, "S9": 0.0327, "S3": 0.0196, "F5": 0.281, "F6": 0.1307, "F1": 0.098, "F9": 0.098, "F8": 0.0915, "F2": 0.085, "F4": 0.085, "F7": 0.085, "F3": 0.0458}, wOf=k=>k==='L8'?.1:Math.max(.03,WT[k]||0);
+g.LV={wOf,SEC,BASE,CAP,MINT,compute,weakest,weakSec,dedupe,day};
 })(typeof window!=='undefined'?window:globalThis);
